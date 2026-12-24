@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026财年Q3 费用预算达成看板</title>
+<style>
+  :root {
+    --primary: #1e40af;
+    --primary-light: #eff6ff;
+    --primary-dark: #1e3a8a;
+    --accent: #dc2626;
+    --accent-light: #fef2f2;
+    --bg: #f1f5f9;
+    --white: #ffffff;
+    --border: #e2e8f0;
+    --border-soft: #e2e8f0;
+    --text: #1e293b;
+    --text-secondary: #64748b;
+    --text-muted: #94a3b8;
+    --green: #16a34a;
+    --green-bg: #f0fdf4;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --warn: #d97706;
+    --warn-bg: #fffbeb;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+    --shadow-md: 0 2px 8px rgba(0,0,0,0.08);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { font-size: 13px; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    padding: 24px 20px;
+  }
+
+  .container { max-width: 100%; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    background: var(--primary-dark);
+    border-radius: var(--radius);
+    padding: 18px 24px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow-sm);
+  }
+  .header-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .header-logo {
+    height: 36px;
+    width: auto;
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  .header h1 {
+    font-size: 1.25rem;
+    color: #ffffff;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .header .meta { font-size: 0.72rem; color: rgba(255,255,255,0.8); text-align: right; }
+
+  /* Summary - top cards */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .summary-card {
+    background: var(--white);
+    border: 1.5px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.25s, transform 0.25s;
+  }
+  .summary-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+  .summary-card .value { font-size: 1.3rem; font-weight: 700; color: var(--primary); }
+  .summary-card .label { font-size: 0.7rem; color: var(--text-secondary); margin-top: 4px; }
+  .summary-card.alert .value { color: var(--accent); }
+
+  /* Executive summary - new row */
+  .exec-summary {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .exec-card {
+    background: var(--white);
+    border: 1.5px solid var(--border-soft);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: var(--shadow-sm);
+  }
+  .exec-card .exec-label {
+    font-size: 0.68rem;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .exec-card .exec-value {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .exec-card .exec-diff {
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+  .exec-card .exec-diff.neg { color: var(--green); }
+  .exec-card .exec-diff.pos { color: var(--red); }
+  .exec-card .exec-diff.neutral { color: var(--text-muted); }
+
+  /* Over-budget alert section */
+  .over-section {
+    background: var(--white);
+    border: 1.5px solid #fecaca;
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 12px rgba(239,68,68,0.06);
+  }
+  .over-section.ok-section {
+    border-color: #86efac;
+    box-shadow: 0 2px 12px rgba(34,197,94,0.06);
+  }
+  .over-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ok-section .over-title { color: #16a34a; }
+  .over-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+  .over-table th {
+    background: #fef2f2;
+    color: var(--accent);
+    padding: 7px 10px;
+    text-align: center;
+    font-weight: 600;
+    border-bottom: 1px solid #fecaca;
+  }
+  .ok-section .over-table th {
+    background: #f0fdf4;
+    color: #16a34a;
+    border-bottom-color: #bbf7d0;
+  }
+  .over-table td {
+    padding: 7px 10px;
+    text-align: center;
+    border-bottom: 1px solid #fef3f3;
+    font-variant-numeric: tabular-nums;
+  }
+  .over-table .over-line { font-weight: 600; color: var(--text); }
+  .over-table .over-div { font-size: 0.68rem; color: var(--text-muted); }
+  .over-table .over-amount { color: var(--accent); font-weight: 700; }
+  .over-table .over-pct { color: var(--accent); font-weight: 600; }
+  .over-table .over-fee {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    background: #fef2f2;
+    color: var(--accent);
+  }
+  .ok-section .over-table .over-fee {
+    background: #f0fdf4;
+    color: #16a34a;
+  }
+
+  /* ===== 章节标题 ===== */
+  .part { margin-bottom: 26px; }
+  .part-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--primary);
+  }
+  .part-no {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.76rem;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .part-title { font-size: 1rem; font-weight: 700; color: var(--primary); }
+  .part-sub { font-size: 0.72rem; color: var(--text-muted); margin-left: 2px; }
+
+  /* ===== 同期费率超标预警 ===== */
+  .rate-alert {
+    background: var(--white);
+    border: 1.5px solid #fcd34d;
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 12px rgba(245,158,11,0.08);
+  }
+  .rate-alert.ok {
+    border-color: #86efac;
+    box-shadow: 0 2px 12px rgba(34,197,94,0.06);
+  }
+  .rate-alert-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .rate-alert-title { font-size: 0.85rem; font-weight: 700; color: #b45309; }
+  .rate-alert.ok .rate-alert-title { color: #16a34a; }
+  .rate-kpis { display: flex; gap: 22px; flex-wrap: wrap; }
+  .rk { text-align: right; }
+  .rk-l { font-size: 0.66rem; color: var(--text-muted); }
+  .rk-v {
+    font-size: 0.95rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  .rk-v.over { color: var(--red); }
+  .rk-v.safe { color: var(--green); }
+  .rate-alert .over-table th {
+    background: #fffbeb;
+    color: #b45309;
+    border-bottom-color: #fde68a;
+  }
+  .rate-alert .over-table td { border-bottom-color: #fef9ee; }
+  .rate-alert.ok .over-table th {
+    background: #f0fdf4;
+    color: #16a34a;
+    border-bottom-color: #bbf7d0;
+  }
+  .rate-note {
+    margin-top: 10px;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+  .rate-note b { color: #b45309; font-weight: 600; }
+
+  /* ===== 费率明细表 ===== */
+  .table-wrap.rate-wrap { max-height: none; }
+  .rate-table td.rate-base { color: var(--text-secondary); }
+  .rate-table td.rate-cur { font-weight: 700; }
+  .rate-table td.rate-cur.is-over { color: var(--red); }
+  .rate-table td.rate-cur.is-under { color: var(--green); }
+  .rate-table td.rate-none { color: #cbd5e1; }
+  .rate-table td.rate-cur.is-na { color: #94a3b8; font-weight: 600; }
+  .rate-table tr.total-row td {
+    background: #f8fafc;
+    font-weight: 700;
+    border-top: 2px solid var(--border);
+    border-bottom: none;
+  }
+  .rate-table tr.total-row td.name-col { background: #f8fafc; }
+  .rate-table .r-line-row { display: none; }
+  .rate-table .r-line-row.show { display: table-row; }
+  .rate-table .r-line-row:nth-child(even) { background: #fbfcfe; }
+  .rate-table .r-line-row:nth-child(even):hover { background: #eff6ff; }
+  .rate-table thead tr.group th:first-child { min-width: 150px; }
+
+  .tax-note {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 16px;
+    margin-bottom: 12px;
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    text-align: center;
+    font-weight: 500;
+    box-shadow: none;
+  }
+
+  /* Table toolbar */
+  .table-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    padding: 0 4px;
+    gap: 12px;
+  }
+  .table-toolbar .toolbar-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+  .toolbar-legend {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .toolbar-btn {
+    font-size: 0.72rem;
+    padding: 4px 12px;
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--primary);
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .toolbar-btn:hover {
+    background: var(--primary-light);
+    border-color: var(--primary);
+  }
+
+  /* Table — 冻结窗格：表头纵向固定、首列横向固定 */
+  .table-wrap {
+    background: var(--white);
+    border: 1.5px solid var(--border-soft);
+    border-radius: var(--radius);
+    overflow: auto;
+    max-height: 72vh;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+
+  /* 表头高度固定，保证两行表头的 sticky 偏移量可精确计算 */
+  thead tr.group th {
+    background: var(--primary);
+    color: var(--white);
+    padding: 10px 6px;
+    font-weight: 600;
+    text-align: center;
+    border-right: 1px solid rgba(255,255,255,0.15);
+    font-size: 0.76rem;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    height: 38px;
+    z-index: 5;
+  }
+  thead tr.group th.name-col {
+    text-align: left; padding-left: 16px; min-width: 140px;
+    left: 0; z-index: 12;
+  }
+
+  thead tr.sub th {
+    background: var(--primary-dark);
+    color: rgba(255,255,255,0.9);
+    padding: 7px 4px;
+    font-weight: 500;
+    text-align: center;
+    font-size: 0.66rem;
+    border-right: 1px solid rgba(255,255,255,0.1);
+    white-space: nowrap;
+    position: sticky;
+    top: var(--hdr-h, 38px);
+    height: 28px;
+    z-index: 4;
+  }
+  thead tr.sub th.name-col { text-align: left; padding-left: 16px; left: 0; z-index: 12; }
+
+  tbody td {
+    padding: 10px 8px;
+    text-align: center;
+    border-bottom: 1px solid #eef2f7;
+    border-right: 1px solid #faf5f5;
+    vertical-align: middle;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.8rem;
+  }
+  tbody td.name-col {
+    text-align: left; padding-left: 16px; font-weight: 600; font-size: 0.83rem;
+    position: sticky; left: 0; z-index: 2;
+    background: var(--white);
+    border-right: 1px solid var(--border);
+    box-shadow: 6px 0 8px -4px rgba(15,23,42,0.18);
+  }
+  tbody tr:hover { background: #eff6ff; }
+  tbody tr:hover td.name-col { background: #eff6ff; }
+
+  /* Division group row - clickable */
+  .division-row td {
+    background: #f8fafc;
+    font-weight: 700;
+    color: var(--primary-dark);
+    border-bottom: 1px solid var(--border);
+    border-top: 1px solid var(--border);
+    font-size: 0.82rem;
+    padding: 10px 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .division-row td.name-col { font-size: 0.86rem; background: #f8fafc; }
+  .division-row:hover td { background: #f1f5f9; }
+  .division-row:hover td.name-col { background: #f1f5f9; }
+
+  .expand-arrow {
+    display: inline-block;
+    width: 16px;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    transition: transform 0.2s;
+  }
+  .division-row.expanded .expand-arrow {
+    transform: rotate(90deg);
+  }
+
+  /* Line detail rows - hidden by default */
+  .line-row { display: none; }
+  .line-row.show { display: table-row; }
+  .line-row:nth-child(even) { background: #fbfcfe; }
+  .line-row:nth-child(even):hover { background: #eff6ff; }
+
+  /* Mini bar */
+  .mini-bar {
+    display: inline-block;
+    width: 44px;
+    height: 6px;
+    background: #fde4e4;
+    border-radius: 4px;
+    overflow: hidden;
+    vertical-align: middle;
+    margin-right: 5px;
+  }
+  .mini-bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s; }
+  /* Cash (revenue) colors */
+  .mini-bar-fill.cash-normal { background: linear-gradient(90deg, #3b82f6, #6366f1); }
+  .mini-bar-fill.cash-good { background: linear-gradient(90deg, #22c55e, #16a34a); }
+  .mini-bar-fill.cash-bad { background: linear-gradient(90deg, #ef4444, #dc2626); }
+  /* Fee (cost) colors */
+  .mini-bar-fill.fee-normal { background: linear-gradient(90deg, #fb923c, #f97316); }
+  .mini-bar-fill.fee-fast { background: linear-gradient(90deg, #f59e0b, #d97706); }
+  .mini-bar-fill.fee-over { background: linear-gradient(90deg, #ef4444, #dc2626); }
+
+  .pct { font-size: 0.7rem; font-weight: 600; }
+  .pct.cash-normal { color: var(--primary); }
+  .pct.cash-good { color: var(--green); }
+  .pct.cash-bad { color: var(--red); }
+  .pct.fee-normal { color: var(--orange); }
+  .pct.fee-fast { color: var(--warn); }
+  .pct.fee-over { color: var(--red); }
+  .pct.pending { color: var(--text-muted); }
+
+  /* Stacked cost structure bar */
+  .stacked-bar {
+    display: inline-flex;
+    width: 56px;
+    height: 6px;
+    border-radius: 3px;
+    overflow: hidden;
+    vertical-align: middle;
+    margin-left: 4px;
+  }
+  .stacked-bar .seg { height: 100%; }
+  .stacked-bar .seg-coin { background: #3b82f6; }
+  .stacked-bar .seg-gift { background: #22c55e; }
+  .stacked-bar .seg-discount { background: #f97316; }
+  .stacked-bar .seg-offline { background: #8b5cf6; }
+
+  .amount { font-size: 0.76rem; }
+  .amount.over { color: var(--accent); font-weight: 700; }
+  .amount.under { color: #94a3b8; }
+  .diff-pos { color: var(--red); font-weight: 600; }
+  .diff-neg { color: var(--green); }
+  .diff-zero { color: var(--text-muted); }
+
+  /* Status tag */
+  .tag {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 12px;
+    font-size: 0.63rem;
+    font-weight: 600;
+  }
+  .tag.ok { background: var(--green-bg); color: var(--green); }
+  .tag.warn { background: var(--warn-bg); color: var(--warn); }
+  .tag.over { background: var(--accent-light); color: var(--accent); }
+  .tag.pending { background: #f9fafb; color: var(--text-muted); }
+
+  .footer {
+    text-align: center;
+    padding: 16px 0 8px;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+  }
+  .footer .note {
+    margin-top: 4px;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    opacity: 0.8;
+  }
+
+  @media (max-width: 768px) {
+    body { padding: 16px 10px; }
+    .summary { grid-template-columns: repeat(2, 1fr); }
+    .exec-summary { grid-template-columns: repeat(2, 1fr); }
+    .header { flex-direction: column; gap: 8px; }
+    .header .meta { text-align: center; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="header-title">
+      <img src="1024.png" alt="logo" class="header-logo">
+      <h1>2026财年Q3 费用预算达成看板</h1>
+    </div>
+    <div class="meta" id="metaInfo">预算数据：2026-10-15<br>实际数据：待更新</div>
+  </div>
+
+  <!-- Top summary cards -->
+  <div class="summary" id="summaryRow"></div>
+
+  <!-- Executive summary - new -->
+  <div class="exec-summary" id="execSummary"></div>
+
+  <!-- ============ 一、预算达成 ============ -->
+  <section class="part">
+    <div class="part-head">
+      <span class="part-no">1</span>
+      <span class="part-title">预算达成</span>
+      <span class="part-sub">实际核销 vs Q3 预算 · 截止 2026/12/13</span>
+    </div>
+
+    <div id="overSection"></div>
+
+    <div class="table-toolbar">
+      <span class="toolbar-label">📊 事业部明细</span>
+      <div class="toolbar-legend">
+        <span class="legend-item"><span class="legend-dot" style="background:#3b82f6"></span>旺金币</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#22c55e"></span>赠品</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#f97316"></span>折扣</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#8b5cf6"></span>线下</span>
+      </div>
+      <button class="toolbar-btn" id="toggleAllBtn" onclick="toggleAll()">全部展开</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr class="group" id="headerGroup"></tr>
+          <tr class="sub" id="headerSub"></tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="tax-note">所有金额均为含税金额（业绩 & 费用）</div>
+  </section>
+
+  <!-- ============ 二、同期费率对比 ============ -->
+  <section class="part">
+    <div class="part-head">
+      <span class="part-no">2</span>
+      <span class="part-title">同期费率对比</span>
+      <span class="part-sub">FY2026-Q3 累计至 12/13 vs FY2025-Q3 全季实际 · 费率 = 总费用 ÷ 货值</span>
+    </div>
+
+    <div id="rateSection"></div>
+
+    <div class="table-toolbar">
+      <span class="toolbar-label">📊 事业部明细</span>
+      <div class="toolbar-legend">
+        <span class="legend-item" style="color:var(--text-muted)">货值 = 现金业绩 + 总费用</span>
+      </div>
+      <button class="toolbar-btn" id="rateToggleBtn" onclick="toggleRateAll()">全部展开</button>
+    </div>
+
+    <div class="table-wrap rate-wrap">
+      <table class="rate-table">
+        <thead>
+          <tr class="group">
+            <th class="name-col">事业部 / 线别</th>
+            <th colspan="3">当前 · FY2026-Q3（截止 2026/12/13）</th>
+            <th colspan="3">同期 · FY2025-Q3（实际）</th>
+          </tr>
+          <tr class="sub">
+            <th class="name-col"></th>
+            <th>货值</th><th>总费用</th><th>费率</th>
+            <th>货值</th><th>总费用</th><th>费率</th>
+          </tr>
+        </thead>
+        <tbody id="rateTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="tax-note">费率高于同期即标红；「—」表示上年同期无对应线别或数据不足。「合计」行上年同期按全盘口径统计（含已停用的饮料、辣人、膨化海味），故略高于各事业部加总。</div>
+  </section>
+
+  <div class="footer">
+    造旺发展事业部 · 数据来源：签呈费用测算表
+    <div class="note" id="footerNote"></div>
+  </div>
+
+</div>
+
+<script>
+// ==================== DATA ====================
+const BUDGET_DATA = [
+  { division: "乳品事业部", line: "乳品", cash: 124201799.05, coin: 35233895.93, gift: 4965558.84, discount: 4087154.13, offline: 512305.23, total: 44798914.13 },
+  { division: "乳品事业部", line: "乳饮料", cash: 2716421.30, coin: 811681.77, gift: 407463.19, discount: 0, offline: 1189.69, total: 1220334.66 },
+  { division: "糖果事业部", line: "奶糖", cash: 7310079.81, coin: 704698.56, gift: 173929.40, discount: 208513.90, offline: 24558.59, total: 1111700.45 },
+  { division: "糖果事业部", line: "软糖", cash: 7252849.47, coin: 666270.41, gift: 224409.05, discount: 497969.83, offline: 31826.84, total: 1420476.12 },
+  { division: "糖果事业部", line: "口泡", cash: 7474.85, coin: 1233.35, gift: 186.87, discount: 224.25, offline: 0, total: 1644.47 },
+  { division: "旺礼事业部", line: "旺礼", cash: 18804037.91, coin: 882264.14, gift: 2091378.77, discount: 736018.36, offline: 0, total: 3709661.27 },
+  { division: "果冻事业部", line: "果冻", cash: 585222.10, coin: 95554.88, gift: 14478.01, discount: 333996.10, offline: 305.08, total: 444334.07 },
+  { division: "酒品事业部", line: "酒品", cash: 1596658.56, coin: 12631.34, gift: 226231.60, discount: 272.06, offline: 666106.14, total: 905241.14 },
+  { division: "冰品事业部", line: "冰品", cash: 150000.00, coin: 15000.00, gift: 44271.08, discount: 15000.00, offline: 0, total: 74271.08 },
+  { division: "米果事业部", line: "米果", cash: 32144.08, coin: 0, gift: 1584.67, discount: 10737.13, offline: 1712.85, total: 14034.65 },
+  { division: "豆果事业部", line: "豆果", cash: 43005.92, coin: 6205.82, gift: 940.28, discount: 31260.31, offline: 269.74, total: 38676.15 },
+  { division: "旺健康创研事业部", line: "FixXBody", cash: 271373.94, coin: 17203.78, gift: 32500.57, discount: 42873.62, offline: 25563.93, total: 118141.90 },
+  { division: "旺健康创研事业部", line: "爱至尊", cash: 353933.01, coin: 88483.25, gift: 17696.65, discount: 35393.30, offline: 0, total: 141573.20 },
+  { division: "文创事业部", line: "文宣品", cash: 0, coin: 997465.43, gift: 0, discount: 0, offline: 110829.49, total: 1108294.93 },
+  { division: "文创事业部", line: "周边", cash: 0, coin: 911897.08, gift: 0, discount: 0, offline: 101321.90, total: 1013218.98 },
+];
+
+const ACTUAL_DATA = {
+  "FixXBody": { cash: 36707.76, coin: 842.4, discount: 103692.24, gift: 0, offline: 0, total: 104534.64 },
+  "爱至尊": { cash: 331333.39, coin: 69259.86, discount: 120528, gift: 16126.5, offline: 130.46, total: 206044.82 },
+  "冰品": { cash: 8964, coin: 300, discount: 0, gift: 4651.2, offline: 60, total: 5011.2 },
+  "果冻": { cash: 294627.19, coin: 13015.62, discount: 653806.64, gift: 18729.75, offline: 0, total: 685552.01 },
+  "酒品": { cash: 295108.56, coin: 2474.74, discount: 68654.4, gift: 45762.25, offline: 96489.2, total: 213380.59 },
+  "米果": { cash: 0, coin: 0, discount: 0, gift: 0, offline: 821.5, total: 821.5 },
+  "奶糖": { cash: 9565036.21, coin: 653640.97, discount: 239070.62, gift: 190977.6, offline: 13679.81, total: 1097369 },
+  "乳品": { cash: 41727975.76, coin: 10652884.51, discount: 6793587.18, gift: 1965522.31, offline: 478392.74, total: 19890386.74 },
+  "乳饮料": { cash: 688700.31, coin: 146778.69, discount: 435840, gift: 46683, offline: 161.21, total: 629462.9 },
+  "软糖": { cash: 4613204.26, coin: 330788.28, discount: 289602.44, gift: 134324.8, offline: 23836.88, total: 778552.4 },
+  "旺礼": { cash: 1823389.34, coin: 43835.28, discount: 27449.73, gift: 256924.2, offline: 43211.53, total: 371420.74 },
+  "文宣品": { cash: 0, coin: 704856.84, discount: 0, gift: 3950, offline: 20436.86, total: 729243.7 },
+  "周边": { cash: 0, coin: 889173, discount: 1001.2, gift: 0, offline: 6652.44, total: 896826.64 },
+  "豆果": { cash: 69246.16, coin: 11372.67, discount: 1799.17, gift: 2523, offline: 348, total: 16042.84 },
+};
+
+// ==================== 上年同期（FY2025-Q3）实际 ====================
+// 来源：内控业绩费用统计.xlsx / FY2025-Q3
+// 口径：费率 = 总费用 ÷ 供货金额；供货金额 = 现金业绩 + 总费用（与内控表「费用小计 = 供货金额 - 现金业绩」一致）
+const RATE_BASE = {
+  label: 'FY2025-Q3',
+  // 全盘合计
+  total: { supply: 114262073.13, expense: 24934664.97 },
+  lines: {
+    '爱至尊': { supply: 4541358.71, expense: 939958.61, cash: 3601400.09 },
+    '酒品':   { supply: 698861.11,    expense: 546289.72,  cash: 152571.39 },
+    '口泡':   { supply: 209376.80,    expense: 102168.80,  cash: 107208.00 },
+    '米果':   { supply: 17899063.96,  expense: 3102731.57, cash: 14796332.39 },
+    '奶糖':   { supply: 2335444.70,   expense: 365184.22,  cash: 1970260.48 },
+    '乳品':   { supply: 69936127.45,  expense: 15748425.08, cash: 54187702.37 },
+    '乳饮料': { supply: 2447497.63,   expense: 683154.84,  cash: 1764342.79 },
+    '软糖':   { supply: 1809882.28,   expense: 268332.99,  cash: 1541549.29 },
+    '旺礼':   { supply: 13319859.22,  expense: 2338516.58, cash: 10981342.64 },
+    '文宣品': { supply: 188154.52,    expense: 188154.52,  cash: 0 },
+    '周边':   { supply: 188895.37,    expense: 188895.37,  cash: 0 },
+  },
+};
+
+// ==================== CONFIG ====================
+const QUARTER_START = new Date('2026-10-01T00:00:00');
+const DATA_CUTOFF = new Date('2026-12-13T00:00:00'); // 数据截止日：时间进度以此为口径，与数据保持同基准
+const QUARTER_END = new Date('2026-12-31T00:00:00');
+
+const FEES = [
+  { key: 'cash', label: '现金业绩', type: 'revenue', cols: 3 },
+  { key: 'total', label: '总费用', type: 'cost', cols: 4 },
+  { key: 'coin', label: '旺金币', type: 'cost', cols: 4 },
+  { key: 'gift', label: '赠品', type: 'cost', cols: 4 },
+  { key: 'discount', label: '折扣', type: 'cost', cols: 4 },
+  { key: 'offline', label: '线下', type: 'cost', cols: 4 },
+];
+
+// 现金业绩是收入口径，无「剩余」概念，只展示 预算/实际/达成率
+const SUBS = {
+  3: ['预算', '实际', '达成率'],
+  4: ['预算', '实际', '剩余', '执行率'],
+};
+const FEE_NAMES = { cash: '现金业绩', coin: '旺金币', gift: '赠品', discount: '折扣', offline: '线下', total: '总费用' };
+
+// ==================== HELPERS ====================
+function calcTimeProgress() {
+  const total = QUARTER_END - QUARTER_START;
+  const elapsed = Math.min(DATA_CUTOFF, QUARTER_END) - QUARTER_START;
+  return Math.max(0, Math.min(1, elapsed / total));
+}
+
+function elapsedDays() {
+  return Math.floor((Math.min(DATA_CUTOFF, QUARTER_END) - QUARTER_START) / 86400000);
+}
+
+function fmt(v) {
+  if (v === null || v === undefined || isNaN(v)) return '—';
+  if (Math.abs(v) >= 10000) return (v / 10000).toFixed(1) + '万';
+  return v.toFixed(0);
+}
+
+function fmtDiff(v) {
+  if (v === null || v === undefined || isNaN(v) || v === 0) return '—';
+  const sign = v > 0 ? '+' : '';
+  if (Math.abs(v) >= 10000) return sign + (v / 10000).toFixed(1) + '万';
+  return sign + v.toFixed(0);
+}
+
+// Revenue (cash): higher is better. Compare against time progress.
+function getRevenueStatus(pct, hasActual, timeProgress) {
+  if (!hasActual || pct === 0) return 'pending';
+  if (pct < timeProgress * 0.8) return 'bad';   // behind schedule
+  if (pct > timeProgress * 1.2) return 'good';  // ahead of schedule
+  return 'normal';
+}
+
+// Cost (fees): lower is better. Compare against time progress.
+function getCostStatus(pct, hasActual, timeProgress) {
+  if (!hasActual || pct === 0) return 'pending';
+  if (pct > 1.0) return 'over';                  // over budget
+  if (pct > timeProgress * 1.2) return 'fast';   // spending too fast
+  return 'normal';
+}
+
+function getMiniBarClass(feeType, status) {
+  if (feeType === 'revenue') {
+    switch(status) {
+      case 'good': return 'cash-good';
+      case 'bad': return 'cash-bad';
+      default: return 'cash-normal';
+    }
+  } else {
+    switch(status) {
+      case 'over': return 'fee-over';
+      case 'fast': return 'fee-fast';
+      default: return 'fee-normal';
+    }
+  }
+}
+
+function getPctClass(feeType, status) {
+  if (feeType === 'revenue') {
+    switch(status) {
+      case 'good': return 'cash-good';
+      case 'bad': return 'cash-bad';
+      default: return 'cash-normal';
+    }
+  } else {
+    switch(status) {
+      case 'over': return 'fee-over';
+      case 'fast': return 'fee-fast';
+      default: return 'fee-normal';
+    }
+  }
+}
+
+function getTagClass(status) {
+  switch(status) {
+    case 'over': return 'over';
+    case 'fast': return 'warn';
+    case 'bad': return 'warn';
+    case 'good': return 'ok';
+    case 'pending': return 'pending';
+    default: return 'ok';
+  }
+}
+
+function getTagText(status) {
+  switch(status) {
+    case 'over': return '超支';
+    case 'fast': return '偏快';
+    case 'bad': return '落后';
+    case 'good': return '超前';
+    case 'pending': return '未启动';
+    default: return '正常';
+  }
+}
+
+// ==================== RENDER ====================
+// 费用率红线计算：当前费率 vs 上年同期
+function computeRates() {
+  const MIN_SUPPLY = 100000; // 供货金额低于10万视为样本过小，不参与红线判定
+  const rateList = [];
+  let curSupply = 0, curExpense = 0;
+
+  BUDGET_DATA.forEach(item => {
+    const a = ACTUAL_DATA[item.line];
+    const cash = a ? (a.cash || 0) : 0;
+    const exp = a ? (a.total || 0) : 0;
+    const supply = cash + exp;
+    curSupply += supply;
+    curExpense += exp;
+
+    const base = RATE_BASE.lines[item.line];
+    const baseRate = base ? (base.expense / base.supply * 100) : null;
+    const curRate = supply > 0 ? (exp / supply * 100) : null;
+
+    let status, delta = null, reason = null;
+    if (!a || supply < MIN_SUPPLY) {
+      status = 'na';
+    } else if (!base) {
+      status = 'new';
+    } else if (cash === 0 && (base.cash || 0) === 0) {
+      status = 'na';
+      reason = 'nocash';
+    } else {
+      delta = curRate - baseRate;
+      status = delta > 0.05 ? 'over' : (delta < -0.05 ? 'under' : 'flat');
+    }
+    rateList.push({ line: item.line, division: item.division, curRate, baseRate, delta, status, supply, expense: exp, baseSupply: base ? base.supply : null, baseExpense: base ? base.expense : null, reason, noActual: !a });
+  });
+
+  const curRateT = curSupply > 0 ? (curExpense / curSupply * 100) : 0;
+  const baseRateT = RATE_BASE.total.expense / RATE_BASE.total.supply * 100;
+  return {
+    rateList,
+    curRateT,
+    baseRateT,
+    deltaT: curRateT - baseRateT,
+    overCount: rateList.filter(r => r.status === 'over').length,
+  };
+}
+
+function render() {
+  const timeProgress = calcTimeProgress();
+  const { rateList, curRateT, baseRateT, deltaT, overCount } = computeRates();
+  const groups = {};
+  BUDGET_DATA.forEach(d => {
+    if (!groups[d.division]) groups[d.division] = [];
+    groups[d.division].push(d);
+  });
+
+  // ---- Calculate totals ----
+  let totalBudget = 0, totalActual = 0;
+  let cashBudget = 0, cashActual = 0;
+  const overItems = [];
+
+  Object.values(groups).forEach(items => {
+    items.forEach(item => {
+      totalBudget += item.total;
+      cashBudget += item.cash;
+      const actual = ACTUAL_DATA[item.line];
+      if (actual) {
+        totalActual += actual.total || 0;
+        cashActual += actual.cash || 0;
+        // 只预警"总费用"层面的超支
+        const b = item.total || 0;
+        const a = actual.total || 0;
+        if (b > 0 && a > b) {
+          overItems.push({
+            line: item.line, division: item.division,
+            budget: b, actual: a, diff: a - b,
+            pct: ((a / b) * 100).toFixed(1)
+          });
+        }
+      }
+    });
+  });
+
+  // ---- Top summary cards ----
+  const totalPct = totalBudget > 0 && totalActual > 0 ? (totalActual / totalBudget * 100).toFixed(1) : 0;
+  const cashPct = cashBudget > 0 && cashActual > 0 ? (cashActual / cashBudget * 100).toFixed(1) : 0;
+  const totalOver = totalActual > totalBudget;
+
+  document.getElementById('summaryRow').innerHTML = `
+    <div class="summary-card"><div class="value">¥${fmt(cashBudget)}</div><div class="label">Q3现金业绩预算</div></div>
+    <div class="summary-card"><div class="value">¥${fmt(cashActual)}</div><div class="label">现金业绩实际 (${cashPct}%)</div></div>
+    <div class="summary-card"><div class="value">¥${fmt(totalBudget)}</div><div class="label">Q3费用预算合计</div></div>
+    <div class="summary-card ${totalOver ? 'alert' : ''}"><div class="value">¥${fmt(totalActual)}<span style="font-size:0.65rem;font-weight:500"> (${totalPct}%)</span></div><div class="label">Q3费用实际合计 ${totalOver ? '⚠ 超支' : ''}</div></div>
+  `;
+
+  // ---- Executive summary ----
+  const feeDiff = (parseFloat(totalPct) - timeProgress * 100).toFixed(1);
+  const cashDiff = (parseFloat(cashPct) - timeProgress * 100).toFixed(1);
+  const feeDiffClass = parseFloat(feeDiff) > 0 ? 'pos' : 'neg';
+  const cashDiffClass = parseFloat(cashDiff) < 0 ? 'pos' : 'neg'; // cash: negative = bad
+
+  document.getElementById('execSummary').innerHTML = `
+    <div class="exec-card">
+      <div class="exec-label">📅 时间进度</div>
+      <div class="exec-value">${(timeProgress * 100).toFixed(1)}%</div>
+      <div class="exec-diff neutral">Q3 已过 ${elapsedDays()} 天（截至 12/13）</div>
+    </div>
+    <div class="exec-card">
+      <div class="exec-label">💰 费用执行率</div>
+      <div class="exec-value">${totalPct}%</div>
+      <div class="exec-diff ${feeDiffClass}">较时间进度 ${parseFloat(feeDiff) > 0 ? '+' : ''}${feeDiff}pp</div>
+    </div>
+    <div class="exec-card">
+      <div class="exec-label">📈 业绩达成率</div>
+      <div class="exec-value">${cashPct}%</div>
+      <div class="exec-diff ${cashDiffClass}">较时间进度 ${parseFloat(cashDiff) > 0 ? '+' : ''}${cashDiff}pp</div>
+    </div>
+    <div class="exec-card">
+      <div class="exec-label">📊 整体费用率</div>
+      <div class="exec-value">${curRateT.toFixed(1)}%</div>
+      <div class="exec-diff ${deltaT > 0 ? 'pos' : 'neg'}">同期 ${baseRateT.toFixed(1)}% · ${deltaT > 0 ? '+' : ''}${deltaT.toFixed(1)}pp</div>
+    </div>
+    <div class="exec-card">
+      <div class="exec-label">⚠️ 超支项数</div>
+      <div class="exec-value">${overItems.length} 项</div>
+      <div class="exec-diff ${overItems.length > 0 ? 'pos' : 'neg'}">${overItems.length > 0 ? '总费用超预算' : '总费用在预算内'}</div>
+    </div>
+  `;
+
+  // ---- Over-budget alert section ----
+  let overHtml = '';
+  if (overItems.length > 0) {
+    overHtml = `
+      <div class="over-section">
+        <div class="over-title">⚠️ 超支预警 · 总费用超预算（共 ${overItems.length} 项）</div>
+        <table class="over-table">
+          <thead>
+            <tr><th>事业部</th><th>线别</th><th>预算</th><th>实际</th><th>超支额</th><th>超支比例</th></tr>
+          </thead>
+          <tbody>
+            ${overItems.map(item => `
+              <tr>
+                <td><span class="over-div">${item.division}</span></td>
+                <td><span class="over-line">${item.line}</span></td>
+                <td>${fmt(item.budget)}</td>
+                <td class="over-amount">${fmt(item.actual)}</td>
+                <td class="over-amount">+${fmt(item.diff)}</td>
+                <td class="over-pct">${item.pct}%</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  } else {
+    overHtml = `
+      <div class="over-section ok-section">
+        <div class="over-title">✅ 总费用暂无超支，执行在预算内</div>
+      </div>
+    `;
+  }
+  document.getElementById('overSection').innerHTML = overHtml;
+
+  // ---- 二、同期费率对比：超标预警 + 事业部明细 ----
+  const overRate = rateList.filter(r => r.status === 'over').sort((a, b) => b.delta - a.delta);
+
+  const alertRows = overRate.map(r => `
+    <tr>
+      <td><span class="over-div">${r.division}</span></td>
+      <td><span class="over-line">${r.line}</span></td>
+      <td>${r.baseRate.toFixed(1)}%</td>
+      <td class="over-amount">${r.curRate.toFixed(1)}%</td>
+      <td class="over-amount">+${r.delta.toFixed(1)}pp</td>
+      <td>${fmt(r.supply)}</td>
+    </tr>`).join('');
+
+  document.getElementById('rateSection').innerHTML = `
+    <div class="rate-alert ${overRate.length ? '' : 'ok'}">
+      <div class="rate-alert-head">
+        <div class="rate-alert-title">${overRate.length ? '🚦' : '✅'} 同期费率超标预警（共 ${overRate.length} 项）</div>
+        <div class="rate-kpis">
+          <div class="rk"><div class="rk-l">同期费率 ${RATE_BASE.label}</div><div class="rk-v">${baseRateT.toFixed(2)}%</div></div>
+          <div class="rk"><div class="rk-l">当前费率</div><div class="rk-v ${deltaT > 0 ? 'over' : 'safe'}">${curRateT.toFixed(2)}%</div></div>
+          <div class="rk"><div class="rk-l">差额</div><div class="rk-v ${deltaT > 0 ? 'over' : 'safe'}">${deltaT > 0 ? '+' : ''}${deltaT.toFixed(2)}pp</div></div>
+          <div class="rk"><div class="rk-l">超标线别</div><div class="rk-v ${overRate.length ? 'over' : 'safe'}">${overRate.length} 个</div></div>
+        </div>
+      </div>
+      ${overRate.length ? `
+      <table class="over-table">
+        <thead>
+          <tr><th>事业部</th><th>线别</th><th>同期费率</th><th>当前费率</th><th>上升</th><th>当前货值</th></tr>
+        </thead>
+        <tbody>${alertRows}</tbody>
+      </table>` : `<div style="font-size:0.8rem;color:#16a34a;padding:2px 0">各线别费率均未超过上年同期。</div>`}
+      <div class="rate-note">
+        <b>判定</b>：当前费率（累计至 12/13）高于 FY2025-Q3 全季实际即判超标，上升为百分点差值。<br>
+        <b>参照</b>：Q3 预算口径费率 ${(totalBudget / (cashBudget + totalBudget) * 100).toFixed(2)}%（费用预算 ÷ 预算货值），较上年同期 ${(totalBudget / (cashBudget + totalBudget) * 100 - baseRateT) > 0 ? '高' : '低'} ${Math.abs(totalBudget / (cashBudget + totalBudget) * 100 - baseRateT).toFixed(2)}pp，即预算编制时费率基准本身已${(totalBudget / (cashBudget + totalBudget) * 100 - baseRateT) > 0 ? '放宽' : '收紧'}。<br>
+        <b>说明</b>：当前为进度值、同期为全季值，属同口径进度比拼，用于横向预警；货值低于 10 万的线别样本过小，不参与判定。
+      </div>
+    </div>`;
+
+  // ---- 费率明细表：按事业部展开 ----
+  const rateMap = {};
+  rateList.forEach(r => { rateMap[r.line] = r; });
+  const rateGroups = {};
+  BUDGET_DATA.forEach(item => {
+    if (!rateGroups[item.division]) rateGroups[item.division] = [];
+    rateGroups[item.division].push(item);
+  });
+
+  const fmtAmt = v => {
+    if (v === null || v === undefined || isNaN(v) || v === 0) return '—';
+    return (v / 10000).toFixed(v >= 100000 ? 1 : 2) + '万';
+  };
+
+  const curRateCell = (rate, baseRate, forceNa) => {
+    if (rate === null || rate === undefined || rate === 0) return '<td class="rate-none">—</td>';
+    let cls = '';
+    if (forceNa) {
+      cls = 'is-na';
+    } else if (baseRate !== null && baseRate !== undefined) {
+      cls = rate > baseRate ? 'is-over' : (rate < baseRate ? 'is-under' : '');
+    }
+    return `<td class="rate-cur ${cls}">${rate.toFixed(1)}%</td>`;
+  };
+
+  let rHtml = '';
+  let rIdx = 0;
+  for (const division of Object.keys(rateGroups)) {
+    const items = rateGroups[division];
+    const idx = rIdx++;
+
+    let sCur = 0, eCur = 0, sBase = 0, eBase = 0;
+    items.forEach(i => {
+      const r = rateMap[i.line];
+      if (!r) return;
+      sCur += r.supply; eCur += r.expense;
+      if (r.baseSupply) { sBase += r.baseSupply; eBase += r.baseExpense; }
+    });
+    const dCur = sCur > 0 ? (eCur / sCur * 100) : null;
+    const dBase = sBase > 0 ? (eBase / sBase * 100) : null;
+    const allNa = items.every(i => { const r = rateMap[i.line]; return !r || r.status === 'na'; });
+
+    rHtml += `<tr class="division-row" id="rate-div-${idx}" onclick="toggleRateRow(${idx})">`;
+    rHtml += `<td class="name-col"><span class="expand-arrow">▶</span> ${division}</td>`;
+    rHtml += `<td class="amount">${fmtAmt(sCur)}</td>`;
+    rHtml += `<td class="amount">${fmtAmt(eCur)}</td>`;
+    rHtml += curRateCell(dCur, dBase, allNa);
+    rHtml += `<td class="amount rate-base">${fmtAmt(sBase)}</td>`;
+    rHtml += `<td class="amount rate-base">${fmtAmt(eBase)}</td>`;
+    rHtml += `<td class="rate-base">${dBase !== null ? dBase.toFixed(1) + '%' : '—'}</td>`;
+    rHtml += '</tr>';
+
+    for (const item of items) {
+      const r = rateMap[item.line];
+      if (!r) continue;
+      rHtml += `<tr class="r-line-row rline-${idx}">`;
+      rHtml += `<td class="name-col" style="padding-left:36px; font-weight:500; font-size:0.8rem;">${item.line}</td>`;
+      rHtml += `<td class="amount">${fmtAmt(r.supply)}</td>`;
+      rHtml += `<td class="amount">${fmtAmt(r.expense)}</td>`;
+      rHtml += curRateCell(r.curRate, r.baseRate, r.status === 'na');
+      rHtml += `<td class="amount rate-base">${fmtAmt(r.baseSupply)}</td>`;
+      rHtml += `<td class="amount rate-base">${fmtAmt(r.baseExpense)}</td>`;
+      rHtml += `<td class="rate-base">${r.baseRate !== null ? r.baseRate.toFixed(1) + '%' : '—'}</td>`;
+      rHtml += '</tr>';
+    }
+  }
+  // 合计行：当前为分线别加总；上年同期取全盘口径（含已停用线别），与顶部 KPI 保持一致
+  let tCurS = 0, tCurE = 0;
+  rateList.forEach(r => {
+    tCurS += r.supply; tCurE += r.expense;
+  });
+  const tBaseS = RATE_BASE.total.supply;
+  const tBaseE = RATE_BASE.total.expense;
+  const tCur = tCurS > 0 ? (tCurE / tCurS * 100) : null;
+  const tBase = tBaseS > 0 ? (tBaseE / tBaseS * 100) : null;
+  rHtml += `<tr class="total-row">`;
+  rHtml += `<td class="name-col">合计</td>`;
+  rHtml += `<td class="amount">${fmtAmt(tCurS)}</td>`;
+  rHtml += `<td class="amount">${fmtAmt(tCurE)}</td>`;
+  rHtml += curRateCell(tCur, tBase);
+  rHtml += `<td class="amount rate-base">${fmtAmt(tBaseS)}</td>`;
+  rHtml += `<td class="amount rate-base">${fmtAmt(tBaseE)}</td>`;
+  rHtml += `<td class="rate-base">${tBase !== null ? tBase.toFixed(1) + '%' : '—'}</td>`;
+  rHtml += `</tr>`;
+
+  document.getElementById('rateTableBody').innerHTML = rHtml;
+
+  // ---- Table headers ----
+  const divisionOrder = Object.keys(groups);
+  let h1 = '<th class="name-col">事业部 / 线别</th>';
+  let h2 = '<th class="name-col"></th>';
+  FEES.forEach(f => {
+    h1 += `<th colspan="${f.cols}">${f.label}</th>`;
+    SUBS[f.cols].forEach(s => { h2 += `<th>${s}</th>`; });
+  });
+  document.getElementById('headerGroup').innerHTML = h1;
+  document.getElementById('headerSub').innerHTML = h2;
+
+  // ---- Table body ----
+  let html = '';
+  for (const division of divisionOrder) {
+    const items = groups[division];
+    const divIndex = divisionOrder.indexOf(division);
+
+    // Division total row
+    html += `<tr class="division-row" id="div-row-${divIndex}" onclick="toggleRow(${divIndex})">`;
+    html += `<td class="name-col"><span class="expand-arrow">▶</span> ${division}</td>`;
+
+    for (const fee of FEES) {
+      const budget = items.reduce((s, i) => s + (i[fee.key] || 0), 0);
+      const actual = items.reduce((s, i) => {
+        const a = ACTUAL_DATA[i.line]; return s + (a ? (a[fee.key] || 0) : 0);
+      }, 0);
+      const hasActual = items.some(i => ACTUAL_DATA[i.line]);
+      const remain = hasActual ? budget - actual : 0; // 剩余预算
+      const pct = budget > 0 && actual > 0 ? (actual / budget * 100) : 0;
+
+      let status;
+      if (fee.type === 'revenue') {
+        status = getRevenueStatus(pct, hasActual, timeProgress);
+      } else {
+        status = getCostStatus(pct, hasActual, timeProgress);
+      }
+
+      const barW = Math.min(pct, 100);
+      const barClass = getMiniBarClass(fee.type, status);
+      const pctClass = getPctClass(fee.type, status);
+
+      // 总费用列加堆叠结构条
+      let stackedBar = '';
+      if (fee.key === 'total' && hasActual) {
+        const coinB = items.reduce((s, i) => s + (i.coin || 0), 0);
+        const giftB = items.reduce((s, i) => s + (i.gift || 0), 0);
+        const discB = items.reduce((s, i) => s + (i.discount || 0), 0);
+        const offB = items.reduce((s, i) => s + (i.offline || 0), 0);
+        const tot = coinB + giftB + discB + offB;
+        if (tot > 0) {
+          stackedBar = `<span class="stacked-bar" title="旺金币 ${(coinB/tot*100).toFixed(0)}% · 赠品 ${(giftB/tot*100).toFixed(0)}% · 折扣 ${(discB/tot*100).toFixed(0)}% · 线下 ${(offB/tot*100).toFixed(0)}%">
+            <span class="seg seg-coin" style="width:${(coinB/tot*100)}%"></span>
+            <span class="seg seg-gift" style="width:${(giftB/tot*100)}%"></span>
+            <span class="seg seg-discount" style="width:${(discB/tot*100)}%"></span>
+            <span class="seg seg-offline" style="width:${(offB/tot*100)}%"></span>
+          </span>`;
+        }
+      }
+
+      html += `<td class="amount">${fmt(budget)}</td>`;
+      html += `<td class="amount ${fee.type === 'cost' && remain < 0 ? 'over' : ''}">${hasActual ? fmt(actual) + stackedBar : '—'}</td>`;
+      if (fee.cols === 4) {
+        html += `<td class="amount">${hasActual ? `<span class="${remain > 0 ? 'diff-neg' : remain < 0 ? 'diff-pos' : 'diff-zero'}">${fmtDiff(remain)}</span>` : '—'}</td>`;
+      }
+      html += `<td>${hasActual ? `<span class="mini-bar"><span class="mini-bar-fill ${barClass}" style="width:${barW}%"></span></span><span class="pct ${pctClass}">${pct.toFixed(0)}%</span>` : '<span class="tag pending">未启动</span>'}</td>`;
+    }
+    html += '</tr>';
+
+    // Line detail rows (hidden by default)
+    for (const item of items) {
+      const actual = ACTUAL_DATA[item.line];
+      const hasActual = !!actual;
+      html += `<tr class="line-row" id="line-${divIndex}">`;
+      html += `<td class="name-col" style="padding-left:36px; font-weight:500; font-size:0.8rem;">${item.line}</td>`;
+
+      for (const fee of FEES) {
+        const budget = item[fee.key] || 0;
+        const actualVal = actual ? (actual[fee.key] || 0) : 0;
+        const lineHasActual = actual && actual[fee.key] !== undefined && actual[fee.key] > 0;
+        const remain = lineHasActual ? budget - actualVal : 0; // 剩余预算
+        const pct = budget > 0 && lineHasActual ? (actualVal / budget * 100) : 0;
+
+        let status;
+        if (fee.type === 'revenue') {
+          status = getRevenueStatus(pct, lineHasActual, timeProgress);
+        } else {
+          status = getCostStatus(pct, lineHasActual, timeProgress);
+        }
+
+        const barW = Math.min(pct, 100);
+        const barClass = getMiniBarClass(fee.type, status);
+        const pctClass = getPctClass(fee.type, status);
+
+        html += `<td class="amount">${fmt(budget)}</td>`;
+        html += `<td class="amount ${fee.type === 'cost' && remain < 0 ? 'over' : ''}">${lineHasActual ? fmt(actualVal) : '—'}</td>`;
+        if (fee.cols === 4) {
+          html += `<td class="amount">${lineHasActual ? `<span class="${remain > 0 ? 'diff-neg' : remain < 0 ? 'diff-pos' : 'diff-zero'}">${fmtDiff(remain)}</span>` : '—'}</td>`;
+        }
+        html += `<td>${lineHasActual ? `<span class="mini-bar"><span class="mini-bar-fill ${barClass}" style="width:${barW}%"></span></span><span class="pct ${pctClass}">${pct.toFixed(0)}%</span>` : '<span class="tag pending">—</span>'}</td>`;
+      }
+      html += '</tr>';
+    }
+  }
+
+  document.getElementById('tableBody').innerHTML = html;
+
+  // ---- Meta info ----
+  document.getElementById('metaInfo').innerHTML =
+    `预算数据：2026-10-15<br>实际数据：${totalActual > 0 ? '已更新 截止2026/12/13' : '待更新'}`;
+
+  // ---- Footer note ----
+  document.getElementById('footerNote').innerHTML =
+    `* 时间进度按数据截止日 2026/12/13 计算：Q3 已过 ${(timeProgress * 100).toFixed(1)}%；超支判定：实际 > 预算；执行率 = 实际 ÷ 预算`;
+
+  // ---- 冻结窗格：按实际渲染高度校准第二行表头的 sticky 偏移 ----
+  syncStickyHeader();
+}
+
+// 测量第一行表头真实高度，写入 CSS 变量 --hdr-h，供第二行表头 sticky 定位
+function syncStickyHeader() {
+  const grp = document.getElementById('headerGroup');
+  if (!grp) return;
+  const h = grp.offsetHeight;
+  if (h > 0) document.documentElement.style.setProperty('--hdr-h', h + 'px');
+}
+
+window.addEventListener('resize', syncStickyHeader);
+window.addEventListener('load', syncStickyHeader);
+
+// ==================== INTERACTION ====================
+let allExpanded = false;
+
+function toggleRow(divIndex) {
+  const row = document.getElementById(`div-row-${divIndex}`);
+  const lines = document.querySelectorAll(`#line-${divIndex}`);
+  row.classList.toggle('expanded');
+  lines.forEach(l => l.classList.toggle('show'));
+}
+
+function toggleRateRow(i) {
+  const row = document.getElementById(`rate-div-${i}`);
+  if (!row) return;
+  row.classList.toggle('expanded');
+  document.querySelectorAll(`.rline-${i}`).forEach(l => l.classList.toggle('show'));
+}
+
+let rateAllExpanded = false;
+function toggleRateAll() {
+  rateAllExpanded = !rateAllExpanded;
+  document.querySelectorAll('.rate-table .division-row').forEach(r => r.classList.toggle('expanded', rateAllExpanded));
+  document.querySelectorAll('.rate-table .r-line-row').forEach(l => l.classList.toggle('show', rateAllExpanded));
+  document.getElementById('rateToggleBtn').textContent = rateAllExpanded ? '全部收起' : '全部展开';
+}
+
+function toggleAll() {
+  allExpanded = !allExpanded;
+  document.querySelectorAll('.division-row').forEach((row, i) => {
+    if (allExpanded) {
+      row.classList.add('expanded');
+    } else {
+      row.classList.remove('expanded');
+    }
+  });
+  document.querySelectorAll('.line-row').forEach(line => {
+    if (allExpanded) {
+      line.classList.add('show');
+    } else {
+      line.classList.remove('show');
+    }
+  });
+  document.getElementById('toggleAllBtn').textContent = allExpanded ? '全部收起' : '全部展开';
+}
+
+render();
+</script>
+</body>
+</html>
