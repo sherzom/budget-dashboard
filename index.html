@@ -148,6 +148,8 @@
     border-color: #86efac;
     box-shadow: 0 2px 12px rgba(34,197,94,0.06);
   }
+  .supp-sub { font-size: 0.68rem; color: var(--warn); font-weight: 600; line-height: 1.15; }
+  .supp-cell { color: var(--warn); font-weight: 600; }
   .over-title {
     font-size: 0.85rem;
     font-weight: 700;
@@ -566,7 +568,7 @@
     <div class="part-head">
       <span class="part-no">1</span>
       <span class="part-title">预算达成</span>
-      <span class="part-sub">实际核销 vs Q3 预算 · 截止 2026/12/13</span>
+      <span class="part-sub">实际核销 vs Q3 预算（原预算+补预算） · 截止 2026/12/24</span>
     </div>
 
     <div id="overSection"></div>
@@ -600,7 +602,7 @@
     <div class="part-head">
       <span class="part-no">2</span>
       <span class="part-title">同期费率对比</span>
-      <span class="part-sub">FY2026-Q3 累计至 12/13 vs FY2025-Q3 全季实际 · 费率 = 总费用 ÷ 货值</span>
+      <span class="part-sub">FY2026-Q3 累计至 12/24 vs FY2025-Q3 全季实际 · 费率 = 总费用 ÷ 货值</span>
     </div>
 
     <div id="rateSection"></div>
@@ -618,7 +620,7 @@
         <thead>
           <tr class="group">
             <th class="name-col">事业部 / 线别</th>
-            <th colspan="3">当前 · FY2026-Q3（截止 2026/12/13）</th>
+            <th colspan="3">当前 · FY2026-Q3（截止 2026/12/24）</th>
             <th colspan="3">同期 · FY2025-Q3（实际）</th>
           </tr>
           <tr class="sub">
@@ -644,38 +646,38 @@
 <script>
 // ==================== DATA ====================
 const BUDGET_DATA = [
-  { division: "乳品事业部", line: "乳品", cash: 124201799.05, coin: 35233895.93, gift: 4965558.84, discount: 4087154.13, offline: 512305.23, total: 44798914.13 },
-  { division: "乳品事业部", line: "乳饮料", cash: 2716421.30, coin: 811681.77, gift: 407463.19, discount: 0, offline: 1189.69, total: 1220334.66 },
-  { division: "糖果事业部", line: "奶糖", cash: 7310079.81, coin: 704698.56, gift: 173929.40, discount: 208513.90, offline: 24558.59, total: 1111700.45 },
-  { division: "糖果事业部", line: "软糖", cash: 7252849.47, coin: 666270.41, gift: 224409.05, discount: 497969.83, offline: 31826.84, total: 1420476.12 },
-  { division: "糖果事业部", line: "口泡", cash: 7474.85, coin: 1233.35, gift: 186.87, discount: 224.25, offline: 0, total: 1644.47 },
-  { division: "旺礼事业部", line: "旺礼", cash: 18804037.91, coin: 882264.14, gift: 2091378.77, discount: 736018.36, offline: 0, total: 3709661.27 },
-  { division: "果冻事业部", line: "果冻", cash: 585222.10, coin: 95554.88, gift: 14478.01, discount: 333996.10, offline: 305.08, total: 444334.07 },
-  { division: "酒品事业部", line: "酒品", cash: 1596658.56, coin: 12631.34, gift: 226231.60, discount: 272.06, offline: 666106.14, total: 905241.14 },
-  { division: "冰品事业部", line: "冰品", cash: 150000.00, coin: 15000.00, gift: 44271.08, discount: 15000.00, offline: 0, total: 74271.08 },
-  { division: "米果事业部", line: "米果", cash: 32144.08, coin: 0, gift: 1584.67, discount: 10737.13, offline: 1712.85, total: 14034.65 },
-  { division: "豆果事业部", line: "豆果", cash: 43005.92, coin: 6205.82, gift: 940.28, discount: 31260.31, offline: 269.74, total: 38676.15 },
-  { division: "旺健康创研事业部", line: "FixXBody", cash: 271373.94, coin: 17203.78, gift: 32500.57, discount: 42873.62, offline: 25563.93, total: 118141.90 },
-  { division: "旺健康创研事业部", line: "爱至尊", cash: 353933.01, coin: 88483.25, gift: 17696.65, discount: 35393.30, offline: 0, total: 141573.20 },
-  { division: "文创事业部", line: "文宣品", cash: 0, coin: 997465.43, gift: 0, discount: 0, offline: 110829.49, total: 1108294.93 },
-  { division: "文创事业部", line: "周边", cash: 0, coin: 911897.08, gift: 0, discount: 0, offline: 101321.90, total: 1013218.98 },
+  { division: "乳品事业部", line: "乳品", cash: 124201799.05, coin: 35233895.93, gift: 4965558.84, discount: 4087154.13, offline: 512305.23, total: 44798914.13, supp: {coin:0,gift:0,discount:0,offline:0,total:0} },
+  { division: "乳品事业部", line: "乳饮料", cash: 2716421.3, coin: 811681.77, gift: 407463.19, discount: 0, offline: 1189.69, total: 1220334.66, supp: {coin:0,gift:0,discount:0,offline:0,total:0} },
+  { division: "糖果事业部", line: "奶糖", cash: 7310079.81, coin: 704698.56, gift: 173929.4, discount: 208513.9, offline: 24558.59, total: 1111700.45, supp: {coin:106971.54,gift:62308.07,discount:86206.1,offline:0,total:255485.71} },
+  { division: "糖果事业部", line: "软糖", cash: 7252849.47, coin: 666270.41, gift: 224409.05, discount: 497969.83, offline: 31826.84, total: 1420476.12, supp: {coin:0,gift:0,discount:0,offline:0,total:0} },
+  { division: "糖果事业部", line: "口泡", cash: 7474.85, coin: 1233.35, gift: 186.87, discount: 224.25, offline: 0, total: 1644.47, supp: {coin:0,gift:0,discount:0,offline:0,total:0} },
+  { division: "旺礼事业部", line: "旺礼", cash: 18804037.91, coin: 882264.14, gift: 2091378.77, discount: 736018.36, offline: 0, total: 3709661.27, supp: {coin:0,gift:0,discount:0,offline:0,total:0} },
+  { division: "果冻事业部", line: "果冻", cash: 585222.1, coin: 95554.88, gift: 14478.01, discount: 333996.1, offline: 305.08, total: 444334.07, supp: {coin:0,gift:6726.26,discount:243135.12,offline:0,total:249861.38} },
+  { division: "酒品事业部", line: "酒品", cash: 1596658.56, coin: 12631.34, gift: 226231.6, discount: 272.06, offline: 666106.14, total: 905241.14, supp: {coin:0,gift:0,discount:0,offline:0,total:0} },
+  { division: "冰品事业部", line: "冰品", cash: 150000.0, coin: 15000.0, gift: 44271.08, discount: 15000.0, offline: 0, total: 74271.08, supp: {coin:0,gift:0,discount:0,offline:0,total:0} },
+  { division: "米果事业部", line: "米果", cash: 32144.08, coin: 0, gift: 1584.67, discount: 10737.13, offline: 1712.85, total: 14034.65, supp: {coin:0,gift:0,discount:0,offline:0,total:0} },
+  { division: "豆果事业部", line: "豆果", cash: 43005.92, coin: 6205.82, gift: 940.28, discount: 31260.31, offline: 269.74, total: 38676.15, supp: {coin:0,gift:0,discount:0,offline:0,total:0} },
+  { division: "旺健康创研事业部", line: "FixXBody", cash: 271373.94, coin: 17203.78, gift: 32500.57, discount: 42873.62, offline: 25563.93, total: 118141.9, supp: {coin:0,gift:0,discount:97622.07,offline:0,total:97622.07} },
+  { division: "旺健康创研事业部", line: "爱至尊", cash: 353933.01, coin: 88483.25, gift: 17696.65, discount: 35393.3, offline: 0, total: 141573.2, supp: {coin:0,gift:2347.38,discount:83051.93,offline:158.64,total:85557.95} },
+  { division: "文创事业部", line: "文宣品", cash: 0, coin: 997465.43, gift: 0, discount: 0, offline: 110829.49, total: 1108294.93, supp: {coin:0,gift:0,discount:0,offline:0,total:0} },
+  { division: "文创事业部", line: "周边", cash: 0, coin: 911897.08, gift: 0, discount: 0, offline: 101321.9, total: 1013218.98, supp: {coin:104082.0,gift:0,discount:661.0,offline:0,total:104742.99} },
 ];
 
 const ACTUAL_DATA = {
-  "FixXBody": { cash: 36707.76, coin: 842.4, discount: 103692.24, gift: 0, offline: 0, total: 104534.64 },
-  "爱至尊": { cash: 331333.39, coin: 69259.86, discount: 120528, gift: 16126.5, offline: 130.46, total: 206044.82 },
-  "冰品": { cash: 8964, coin: 300, discount: 0, gift: 4651.2, offline: 60, total: 5011.2 },
-  "果冻": { cash: 294627.19, coin: 13015.62, discount: 653806.64, gift: 18729.75, offline: 0, total: 685552.01 },
-  "酒品": { cash: 295108.56, coin: 2474.74, discount: 68654.4, gift: 45762.25, offline: 96489.2, total: 213380.59 },
+  "FixXBody": { cash: 63140.76, coin: 842.4, discount: 214710.84, gift: 0, offline: 0, total: 215553.24 },
+  "爱至尊": { cash: 1286445.23, coin: 172205.02, discount: 120528.0, gift: 68191.5, offline: 130.46, total: 361054.98 },
+  "冰品": { cash: 8964, coin: 300, discount: 0, gift: 4711.2, offline: 60, total: 5071.2 },
+  "果冻": { cash: 331532.22, coin: 15296.33, discount: 654785.05, gift: 20100.6, offline: 542.1, total: 690724.08 },
+  "酒品": { cash: 369581.77, coin: 3070.97, discount: 69704.4, gift: 65852.0, offline: 133917.28, total: 272544.65 },
   "米果": { cash: 0, coin: 0, discount: 0, gift: 0, offline: 821.5, total: 821.5 },
-  "奶糖": { cash: 9565036.21, coin: 653640.97, discount: 239070.62, gift: 190977.6, offline: 13679.81, total: 1097369 },
-  "乳品": { cash: 41727975.76, coin: 10652884.51, discount: 6793587.18, gift: 1965522.31, offline: 478392.74, total: 19890386.74 },
-  "乳饮料": { cash: 688700.31, coin: 146778.69, discount: 435840, gift: 46683, offline: 161.21, total: 629462.9 },
-  "软糖": { cash: 4613204.26, coin: 330788.28, discount: 289602.44, gift: 134324.8, offline: 23836.88, total: 778552.4 },
-  "旺礼": { cash: 1823389.34, coin: 43835.28, discount: 27449.73, gift: 256924.2, offline: 43211.53, total: 371420.74 },
-  "文宣品": { cash: 0, coin: 704856.84, discount: 0, gift: 3950, offline: 20436.86, total: 729243.7 },
-  "周边": { cash: 0, coin: 889173, discount: 1001.2, gift: 0, offline: 6652.44, total: 896826.64 },
-  "豆果": { cash: 69246.16, coin: 11372.67, discount: 1799.17, gift: 2523, offline: 348, total: 16042.84 },
+  "奶糖": { cash: 12158497.99, coin: 904468.73, discount: 314352.97, gift: 225139.2, offline: 21955.69, total: 1465916.59 },
+  "乳品": { cash: 65681691.74, coin: 13962452.76, discount: 11256326.83, gift: 3133620.14, offline: 511151.27, total: 28863551.0 },
+  "乳饮料": { cash: 826802.1, coin: 175177.15, discount: 435840.0, gift: 49057.5, offline: 299.2, total: 660373.85 },
+  "软糖": { cash: 5237976.3, coin: 395325.86, discount: 299412.42, gift: 204319.2, offline: 24067.28, total: 923124.76 },
+  "旺礼": { cash: 9476448.3, coin: 120666.32, discount: 245229.12, gift: 1148139.2, offline: 43663.67, total: 1557698.31 },
+  "文宣品": { cash: 0, coin: 1096148.93, discount: 0, gift: 5600.0, offline: 40041.66, total: 1141790.59 },
+  "周边": { cash: 0, coin: 1048009.95, discount: 1001.2, gift: 0, offline: 27339.44, total: 1076350.59 },
+  "豆果": { cash: 112574.13, coin: 16028.1, discount: 2738.77, gift: 5046.0, offline: 348, total: 24160.87 },
 };
 
 // ==================== 上年同期（FY2025-Q3）实际 ====================
@@ -702,7 +704,7 @@ const RATE_BASE = {
 
 // ==================== CONFIG ====================
 const QUARTER_START = new Date('2026-10-01T00:00:00');
-const DATA_CUTOFF = new Date('2026-12-13T00:00:00'); // 数据截止日：时间进度以此为口径，与数据保持同基准
+const DATA_CUTOFF = new Date('2026-12-24T00:00:00'); // 数据截止日：时间进度以此为口径，与数据保持同基准
 const QUARTER_END = new Date('2026-12-31T00:00:00');
 
 const FEES = [
@@ -717,7 +719,7 @@ const FEES = [
 // 现金业绩是收入口径，无「剩余」概念，只展示 预算/实际/达成率
 const SUBS = {
   3: ['预算', '实际', '达成率'],
-  4: ['预算', '实际', '剩余', '执行率'],
+  4: ['原/补预算', '实际', '剩余', '执行率'],
 };
 const FEE_NAMES = { cash: '现金业绩', coin: '旺金币', gift: '赠品', discount: '折扣', offline: '线下', total: '总费用' };
 
@@ -744,6 +746,11 @@ function fmtDiff(v) {
   if (Math.abs(v) >= 10000) return sign + (v / 10000).toFixed(1) + '万';
   return sign + v.toFixed(0);
 }
+
+// 补充申请额度（补预算）：按线别/类别并入；合计预算 = 原预算 + 补预算
+function suppOf(item, key) { return (item.supp && item.supp[key]) || 0; }
+function effBudget(item, key) { return (item[key] || 0) + suppOf(item, key); }
+function effTotal(item) { return (item.total || 0) + ((item.supp && item.supp.total) || 0); }
 
 // Revenue (cash): higher is better. Compare against time progress.
 function getRevenueStatus(pct, hasActual, timeProgress) {
@@ -869,25 +876,28 @@ function render() {
     groups[d.division].push(d);
   });
 
-  // ---- Calculate totals ----
-  let totalBudget = 0, totalActual = 0;
+  // ---- Calculate totals（合计预算 = 原预算 + 补预算）----
+  let totalBudget = 0, totalActual = 0, suppBudget = 0;
   let cashBudget = 0, cashActual = 0;
   const overItems = [];
 
   Object.values(groups).forEach(items => {
     items.forEach(item => {
-      totalBudget += item.total;
+      const eff = effTotal(item);
+      suppBudget += (item.supp && item.supp.total) || 0;
+      totalBudget += eff;
       cashBudget += item.cash;
       const actual = ACTUAL_DATA[item.line];
       if (actual) {
         totalActual += actual.total || 0;
         cashActual += actual.cash || 0;
-        // 只预警"总费用"层面的超支
-        const b = item.total || 0;
+        // 只预警"总费用"层面的超支，按合计预算判定
+        const b = eff;
         const a = actual.total || 0;
         if (b > 0 && a > b) {
           overItems.push({
             line: item.line, division: item.division,
+            orig: item.total || 0, supp: (item.supp && item.supp.total) || 0,
             budget: b, actual: a, diff: a - b,
             pct: ((a / b) * 100).toFixed(1)
           });
@@ -904,7 +914,7 @@ function render() {
   document.getElementById('summaryRow').innerHTML = `
     <div class="summary-card"><div class="value">¥${fmt(cashBudget)}</div><div class="label">Q3现金业绩预算</div></div>
     <div class="summary-card"><div class="value">¥${fmt(cashActual)}</div><div class="label">现金业绩实际 (${cashPct}%)</div></div>
-    <div class="summary-card"><div class="value">¥${fmt(totalBudget)}</div><div class="label">Q3费用预算合计</div></div>
+    <div class="summary-card"><div class="value">¥${fmt(totalBudget)}</div><div class="label">Q3费用预算合计${suppBudget > 0 ? `（含补预算 ${fmt(suppBudget)}）` : ''}</div></div>
     <div class="summary-card ${totalOver ? 'alert' : ''}"><div class="value">¥${fmt(totalActual)}<span style="font-size:0.65rem;font-weight:500"> (${totalPct}%)</span></div><div class="label">Q3费用实际合计 ${totalOver ? '⚠ 超支' : ''}</div></div>
   `;
 
@@ -918,7 +928,7 @@ function render() {
     <div class="exec-card">
       <div class="exec-label">📅 时间进度</div>
       <div class="exec-value">${(timeProgress * 100).toFixed(1)}%</div>
-      <div class="exec-diff neutral">Q3 已过 ${elapsedDays()} 天（截至 12/13）</div>
+      <div class="exec-diff neutral">Q3 已过 ${elapsedDays()} 天（截至 12/24）</div>
     </div>
     <div class="exec-card">
       <div class="exec-label">💰 费用执行率</div>
@@ -950,13 +960,15 @@ function render() {
         <div class="over-title">⚠️ 超支预警 · 总费用超预算（共 ${overItems.length} 项）</div>
         <table class="over-table">
           <thead>
-            <tr><th>事业部</th><th>线别</th><th>预算</th><th>实际</th><th>超支额</th><th>超支比例</th></tr>
+            <tr><th>事业部</th><th>线别</th><th>原预算</th><th>补预算</th><th>合计预算</th><th>实际</th><th>超支额</th><th>执行率</th></tr>
           </thead>
           <tbody>
             ${overItems.map(item => `
               <tr>
                 <td><span class="over-div">${item.division}</span></td>
                 <td><span class="over-line">${item.line}</span></td>
+                <td>${fmt(item.orig)}</td>
+                <td class="supp-cell">${item.supp > 0 ? '+' + fmt(item.supp) : '—'}</td>
                 <td>${fmt(item.budget)}</td>
                 <td class="over-amount">${fmt(item.actual)}</td>
                 <td class="over-amount">+${fmt(item.diff)}</td>
@@ -1008,7 +1020,7 @@ function render() {
         <tbody>${alertRows}</tbody>
       </table>` : `<div style="font-size:0.8rem;color:#16a34a;padding:2px 0">各线别费率均未超过上年同期。</div>`}
       <div class="rate-note">
-        <b>判定</b>：当前费率（累计至 12/13）高于 FY2025-Q3 全季实际即判超标，上升为百分点差值。<br>
+        <b>判定</b>：当前费率（累计至 12/24）高于 FY2025-Q3 全季实际即判超标，上升为百分点差值。<br>
         <b>参照</b>：Q3 预算口径费率 ${(totalBudget / (cashBudget + totalBudget) * 100).toFixed(2)}%（费用预算 ÷ 预算货值），较上年同期 ${(totalBudget / (cashBudget + totalBudget) * 100 - baseRateT) > 0 ? '高' : '低'} ${Math.abs(totalBudget / (cashBudget + totalBudget) * 100 - baseRateT).toFixed(2)}pp，即预算编制时费率基准本身已${(totalBudget / (cashBudget + totalBudget) * 100 - baseRateT) > 0 ? '放宽' : '收紧'}。<br>
         <b>说明</b>：当前为进度值、同期为全季值，属同口径进度比拼，用于横向预警；货值低于 10 万的线别样本过小，不参与判定。
       </div>
@@ -1123,12 +1135,14 @@ function render() {
     html += `<td class="name-col"><span class="expand-arrow">▶</span> ${division}</td>`;
 
     for (const fee of FEES) {
-      const budget = items.reduce((s, i) => s + (i[fee.key] || 0), 0);
+      const orig = items.reduce((s, i) => s + (i[fee.key] || 0), 0);
+      const supp = items.reduce((s, i) => s + suppOf(i, fee.key), 0);
+      const budget = orig + supp;
       const actual = items.reduce((s, i) => {
         const a = ACTUAL_DATA[i.line]; return s + (a ? (a[fee.key] || 0) : 0);
       }, 0);
       const hasActual = items.some(i => ACTUAL_DATA[i.line]);
-      const remain = hasActual ? budget - actual : 0; // 剩余预算
+      const remain = hasActual ? budget - actual : 0; // 剩余合计预算
       const pct = budget > 0 && actual > 0 ? (actual / budget * 100) : 0;
 
       let status;
@@ -1145,10 +1159,10 @@ function render() {
       // 总费用列加堆叠结构条
       let stackedBar = '';
       if (fee.key === 'total' && hasActual) {
-        const coinB = items.reduce((s, i) => s + (i.coin || 0), 0);
-        const giftB = items.reduce((s, i) => s + (i.gift || 0), 0);
-        const discB = items.reduce((s, i) => s + (i.discount || 0), 0);
-        const offB = items.reduce((s, i) => s + (i.offline || 0), 0);
+        const coinB = items.reduce((s, i) => s + effBudget(i, 'coin'), 0);
+        const giftB = items.reduce((s, i) => s + effBudget(i, 'gift'), 0);
+        const discB = items.reduce((s, i) => s + effBudget(i, 'discount'), 0);
+        const offB = items.reduce((s, i) => s + effBudget(i, 'offline'), 0);
         const tot = coinB + giftB + discB + offB;
         if (tot > 0) {
           stackedBar = `<span class="stacked-bar" title="旺金币 ${(coinB/tot*100).toFixed(0)}% · 赠品 ${(giftB/tot*100).toFixed(0)}% · 折扣 ${(discB/tot*100).toFixed(0)}% · 线下 ${(offB/tot*100).toFixed(0)}%">
@@ -1160,7 +1174,7 @@ function render() {
         }
       }
 
-      html += `<td class="amount">${fmt(budget)}</td>`;
+      html += `<td class="amount">${fmt(orig)}${supp > 0 ? `<div class="supp-sub">补 ${fmt(supp)}</div>` : ''}</td>`;
       html += `<td class="amount ${fee.type === 'cost' && remain < 0 ? 'over' : ''}">${hasActual ? fmt(actual) + stackedBar : '—'}</td>`;
       if (fee.cols === 4) {
         html += `<td class="amount">${hasActual ? `<span class="${remain > 0 ? 'diff-neg' : remain < 0 ? 'diff-pos' : 'diff-zero'}">${fmtDiff(remain)}</span>` : '—'}</td>`;
@@ -1177,10 +1191,12 @@ function render() {
       html += `<td class="name-col" style="padding-left:36px; font-weight:500; font-size:0.8rem;">${item.line}</td>`;
 
       for (const fee of FEES) {
-        const budget = item[fee.key] || 0;
+        const orig = item[fee.key] || 0;
+        const supp = suppOf(item, fee.key);
+        const budget = orig + supp;
         const actualVal = actual ? (actual[fee.key] || 0) : 0;
         const lineHasActual = actual && actual[fee.key] !== undefined && actual[fee.key] > 0;
-        const remain = lineHasActual ? budget - actualVal : 0; // 剩余预算
+        const remain = lineHasActual ? budget - actualVal : 0; // 剩余合计预算
         const pct = budget > 0 && lineHasActual ? (actualVal / budget * 100) : 0;
 
         let status;
@@ -1194,7 +1210,7 @@ function render() {
         const barClass = getMiniBarClass(fee.type, status);
         const pctClass = getPctClass(fee.type, status);
 
-        html += `<td class="amount">${fmt(budget)}</td>`;
+        html += `<td class="amount">${fmt(orig)}${supp > 0 ? `<div class="supp-sub">补 ${fmt(supp)}</div>` : ''}</td>`;
         html += `<td class="amount ${fee.type === 'cost' && remain < 0 ? 'over' : ''}">${lineHasActual ? fmt(actualVal) : '—'}</td>`;
         if (fee.cols === 4) {
           html += `<td class="amount">${lineHasActual ? `<span class="${remain > 0 ? 'diff-neg' : remain < 0 ? 'diff-pos' : 'diff-zero'}">${fmtDiff(remain)}</span>` : '—'}</td>`;
@@ -1209,11 +1225,11 @@ function render() {
 
   // ---- Meta info ----
   document.getElementById('metaInfo').innerHTML =
-    `预算数据：2026-10-15<br>实际数据：${totalActual > 0 ? '已更新 截止2026/12/13' : '待更新'}`;
+    `预算数据：2026-10-15（含补充申请额度）<br>实际数据：${totalActual > 0 ? '已更新 截止2026/12/24' : '待更新'}`;
 
   // ---- Footer note ----
   document.getElementById('footerNote').innerHTML =
-    `* 时间进度按数据截止日 2026/12/13 计算：Q3 已过 ${(timeProgress * 100).toFixed(1)}%；超支判定：实际 > 预算；执行率 = 实际 ÷ 预算`;
+    `* 时间进度按数据截止日 2026/12/24 计算：Q3 已过 ${(timeProgress * 100).toFixed(1)}%；预算 = 原预算 + 补充申请额度；超支判定：实际 > 合计预算；执行率 = 实际 ÷ 合计预算`;
 
   // ---- 冻结窗格：按实际渲染高度校准第二行表头的 sticky 偏移 ----
   syncStickyHeader();
